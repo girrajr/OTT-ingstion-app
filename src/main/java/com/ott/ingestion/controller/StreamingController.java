@@ -12,6 +12,12 @@ import java.nio.file.Paths;
 
 @RestController
 @RequestMapping("/stream")
+@CrossOrigin(
+        origins = {
+                "http://localhost:63342",
+                "http://localhost:8080"
+        }
+)
 public class StreamingController {
 
     private static final String BASE_PATH = "/storage/processed";
@@ -57,4 +63,32 @@ public class StreamingController {
                 .contentType(mediaType)
                 .body(resource);
     }
+
+    @GetMapping(
+            value = "/{videoId}/{fileName}",
+            produces = "application/vnd.apple.mpegurl"
+    )
+    public ResponseEntity<Resource> streamMaster(
+            @PathVariable String videoId,
+            @PathVariable String fileName
+    ) {
+
+        Path filePath = Paths.get(
+                BASE_PATH,
+                videoId,
+                fileName
+        );
+
+        Resource resource = new FileSystemResource(filePath);
+
+        if (!resource.exists()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "no-cache")
+                .contentType(MediaType.parseMediaType("application/vnd.apple.mpegurl"))
+                .body(resource);
+    }
+
 }

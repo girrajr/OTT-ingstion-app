@@ -1,7 +1,7 @@
 package com.ott.ingestion.controller;
 
 import com.ott.ingestion.event.VideoUploadedEvent;
-import com.ott.ingestion.kafka.VideoEventProducer;
+import com.ott.ingestion.kafka.producer.VideoEventProducer;
 import com.ott.ingestion.storages.LocalStorageService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

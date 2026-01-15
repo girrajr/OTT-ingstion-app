@@ -1,4 +1,4 @@
-package com.ott.ingestion.kafka;
+package com.ott.ingestion.kafka.producer;
 
 import com.ott.ingestion.event.VideoUploadedEvent;
 import org.springframework.kafka.core.KafkaTemplate;

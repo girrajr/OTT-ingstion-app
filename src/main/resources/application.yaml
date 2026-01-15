@@ -34,7 +34,7 @@ spring:
       max-request-size: 2GB
 
 storage:
-  base-path: /storage
+  base-path: /storage/raw
 
 
 processing:

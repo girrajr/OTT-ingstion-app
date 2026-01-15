@@ -1,25 +1,25 @@
 package com.ott.ingestion.kafka.consumer;
 
 import com.ott.ingestion.event.VideoUploadedEvent;
+import com.ott.ingestion.service.AbrPlaylistService;
 import com.ott.ingestion.service.FfmpegTranscodingService;
 import com.ott.ingestion.service.ResolutionMapper;
-import com.ott.ingestion.service.VideoProcessingService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.List;
 
 @Service
 public class VideoTranscodingConsumer {
 
     private final FfmpegTranscodingService processingService;
+    private final AbrPlaylistService abrPlaylistService;
 
-    public VideoTranscodingConsumer(FfmpegTranscodingService processingService) {
+    public VideoTranscodingConsumer(FfmpegTranscodingService processingService, AbrPlaylistService abrPlaylistService) {
         this.processingService = processingService;
+        this.abrPlaylistService = abrPlaylistService;
     }
 
     @KafkaListener(
@@ -56,7 +56,12 @@ public class VideoTranscodingConsumer {
         }
 
         System.out.println("🎉 ALL RESOLUTIONS READY for " + event.videoId());
+
+        abrPlaylistService.generateMasterPlaylist(
+                Paths.get("/storage/processed", event.videoId())
+        );
     }
+
 
 }
 
