@@ -28,8 +28,13 @@ public class FfmpegTranscodingService {
                 "-c:v", "libx264",
                 "-preset", "veryfast",
                 "-crf", "23",
-                outputFile
+                "-hls_time", "6",
+                "-hls_playlist_type", "vod",
+                "-hls_segment_filename",
+                outputDir.resolve("segment_%03d.ts").toString(),
+                outputDir.resolve("playlist.m3u8").toString()
         );
+
 
 
         ProcessBuilder pb = new ProcessBuilder(command);
