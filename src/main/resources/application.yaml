@@ -43,3 +43,5 @@ processing:
     - 360p
     - 720p
     - 1080p
+  mode: ffmpeg   # ffmpeg | simulate
+

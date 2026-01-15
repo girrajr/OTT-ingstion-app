@@ -1,16 +1,24 @@
 package com.ott.ingestion.kafka.consumer;
 
 import com.ott.ingestion.event.VideoUploadedEvent;
+import com.ott.ingestion.service.FfmpegTranscodingService;
+import com.ott.ingestion.service.ResolutionMapper;
 import com.ott.ingestion.service.VideoProcessingService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+
 @Service
 public class VideoTranscodingConsumer {
 
-    private final VideoProcessingService processingService;
+    private final FfmpegTranscodingService processingService;
 
-    public VideoTranscodingConsumer(VideoProcessingService processingService) {
+    public VideoTranscodingConsumer(FfmpegTranscodingService processingService) {
         this.processingService = processingService;
     }
 
@@ -20,33 +28,35 @@ public class VideoTranscodingConsumer {
     )
     public void consume(VideoUploadedEvent event) throws Exception {
 
-        System.out.println("🎬 START transcoding simulation for " + event.videoId());
+        System.out.println("🎬 START TRANSCODING for " + event.videoId());
 
-        processingService.simulateTranscoding(
-                event.videoId(),
-                event.filePath()
-        );
+        Path inputFile = Paths.get(event.filePath());
+        Path outputBase = Paths.get("/storage/processed", event.videoId());
+        Files.createDirectories(outputBase);
 
-        System.out.println("🎉 ALL resolutions processed for " + event.videoId());
+        for (var entry : ResolutionMapper.MAP.entrySet()) {
+
+            String resolution = entry.getKey();
+            int[] dim = entry.getValue();
+
+            Path resolutionDir = outputBase.resolve(resolution);
+            Files.createDirectories(resolutionDir);
+
+            System.out.println("⚙️ Transcoding " + resolution);
+
+            processingService.transcode(
+                    inputFile,
+                    resolutionDir,
+                    resolution,
+                    dim[0],
+                    dim[1]
+            );
+
+            System.out.println("✅ Finished " + resolution);
+        }
+
+        System.out.println("🎉 ALL RESOLUTIONS READY for " + event.videoId());
     }
+
 }
-/*@Service
-public class VideoTranscodingConsumer {
 
-    @KafkaListener(
-        topics = "video.uploaded",
-        groupId = "ott-transcoding-group"
-    )
-    public void consume(VideoUploadedEvent event) throws InterruptedException {
-
-        System.out.println("🎬 Received video for transcoding:");
-        System.out.println("   VideoId   : " + event.videoId());
-        System.out.println("   FilePath  : " + event.filePath());
-        System.out.println("   UploadedAt: " + event.uploadedAt());
-
-        // Simulate heavy processing
-        Thread.sleep(3000);
-
-        System.out.println("✅ Transcoding completed for videoId=" + event.videoId());
-    }
-}*/
